@@ -47,8 +47,10 @@
             return{
                 btnLoading: false,
                 text: '提示：测试文本',
+				setting: {},
 				dataForm:{
 					id:"",
+					flowId: '',
 					customerName : '',
 					quotationTerms : "",
 					deliveryLocation : '',
@@ -90,6 +92,38 @@
 			}
         },
         methods:{
+            init(data) {
+                this.setting = data || {}
+                this.dataAll()
+                this.$nextTick(() => {
+                    if (this.$refs.dataForm) {
+                        this.$refs.dataForm.setRules(this.rules)
+                        this.$refs.dataForm.resetFields()
+                    }
+                    if (!data) return
+                    this.dataForm.id = data.id || ''
+                    this.dataForm.flowId = data.flowId || ''
+                    if (data.id) {
+                        if (data.draftData) {
+                            this.dataInfo(data.draftData)
+                            return
+                        }
+                        this.getInfo(data.id).then(res => {
+                            this.dataInfo(res.data || {})
+                        }).catch(() => {})
+                    } else {
+                        this.selfInit()
+                    }
+                })
+            },
+            submit(eventType) {
+                this.$refs.dataForm.validate(valid => {
+                    if (!valid) return
+                    const childRuleMsg = this.checkChildRule()
+                    if (childRuleMsg) return this.$u.toast(`${childRuleMsg}不能为空`)
+                    this.$emit('eventReceiver', this.dataList(), eventType)
+                })
+            },
         	checkChildRule() {
 				let title = [];
 				for (let k in this.ruleList) {
@@ -134,10 +168,8 @@
                 var _data =this.dataList()
                 this.$refs.dataForm.validate(valid => {
                     if (!valid) return
-                    if (!!this.checkChildRule()) return
-                    this.$u.toast(
-						this.checkChildRule()
-					)
+                    const childRuleMsg = this.checkChildRule()
+                    if (childRuleMsg) return this.$u.toast(childRuleMsg)
                     this.btnLoading = true
                     if (this.dataForm.id) {
                         request({
@@ -179,13 +211,25 @@
             selfInit() {
                 this.$store.commit('base/UPDATE_RELATION_DATA', {})
             },
+            getInfo(id) {
+                return request({
+                    url: '/api/cimc/Cimc_req_tank/' + id,
+                    method: 'get',
+                    options: {
+                        load: false
+                    }
+                })
+            },
 			dataList(){
 				var _data = JSON.parse(JSON.stringify(this.dataForm));
 				return _data;
 			},
 			dataInfo(dataAll){
 				let _dataAll =dataAll
-				this.dataForm=_dataAll
+		                this.dataForm = {
+		                    ...this.dataForm,
+		                    ..._dataAll
+		                }
 			},
         },
     }
