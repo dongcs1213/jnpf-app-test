@@ -1,6 +1,7 @@
 <template>
 	<view>
 		<template v-if="config.formType == 1">
+			<cimcReqTank ref="form" @eventReceiver="eventReceiver" v-if="config.enCode==='cimcReqTank'" />
 			<crmOrder ref="form" @eventReceiver="eventReceiver" v-if="config.enCode==='crmOrder'" />
 			<leaveApply ref="form" @eventReceiver="eventReceiver" v-if="config.enCode==='leaveApply'" />
 			<salesOrder ref="form" @eventReceiver="eventReceiver" v-if="config.enCode==='salesOrder'" />
@@ -16,12 +17,14 @@
 	import salesOrder from '@/pages/workFlow/workFlowForm/salesOrder'
 	import leaveApply from '@/pages/workFlow/workFlowForm/leaveApply'
 	import crmOrder from '@/pages/workFlow/workFlowForm/crmOrder'
+	import cimcReqTank from '@/pages/workFlow/workFlowForm/cimcReqTank'
 	export default {
 		components: {
 			crmOrder,
 			dynamicForm,
 			leaveApply,
-			salesOrder
+			salesOrder,
+			cimcReqTank
 		},
 		props: {
 			config: {
